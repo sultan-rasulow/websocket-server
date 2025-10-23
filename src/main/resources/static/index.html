@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Test Client</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        #messages {
+            border: 1px solid #ccc;
+            height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            margin: 20px 0;
+            background: #f5f5f5;
+        }
+        .message {
+            padding: 5px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 3px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+        .connected {
+            color: green;
+        }
+        .disconnected {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+<h1>WebSocket Test Client</h1>
+<div>
+    Статус: <span id="status" class="disconnected">Отключено</span>
+</div>
+<div>
+    <button onclick="connect()">Подключиться</button>
+    <button onclick="disconnect()">Отключиться</button>
+    <button onclick="clearMessages()">Очистить</button>
+</div>
+<div id="messages"></div>
+
+<script>
+    let ws = null;
+    const messagesDiv = document.getElementById('messages');
+    const statusSpan = document.getElementById('status');
+
+    function connect() {
+        if (ws !== null) {
+            addMessage('Уже подключено');
+            return;
+        }
+
+        ws = new WebSocket('ws://localhost:8080/ws');
+
+        ws.onopen = function() {
+            statusSpan.textContent = 'Подключено';
+            statusSpan.className = 'connected';
+            addMessage('Соединение установлено');
+        };
+
+        ws.onmessage = function(event) {
+            addMessage('Получено: ' + event.data);
+        };
+
+        ws.onerror = function(error) {
+            addMessage('Ошибка: ' + error);
+        };
+
+        ws.onclose = function() {
+            statusSpan.textContent = 'Отключено';
+            statusSpan.className = 'disconnected';
+            addMessage('Соединение закрыто');
+            ws = null;
+        };
+    }
+
+    function disconnect() {
+        if (ws !== null) {
+            ws.close();
+        } else {
+            addMessage('Уже отключено');
+        }
+    }
+
+    function addMessage(message) {
+        const div = document.createElement('div');
+        div.className = 'message';
+        div.textContent = new Date().toLocaleTimeString() + ' - ' + message;
+        messagesDiv.appendChild(div);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function clearMessages() {
+        messagesDiv.innerHTML = '';
+    }
+</script>
+</body>
+</html>
